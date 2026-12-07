@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleAlert, GraduationCap, HandHeart, Heart,
+  CheckCircle2, ChevronDown, CircleAlert, GraduationCap, HandHeart, Heart, Instagram,
   LoaderCircle, Mail, MapPin, Menu, Phone, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import { SiteProvider, useSite } from './context/SiteContext';
@@ -69,7 +69,7 @@ function FormStatus({ status }: { status: Status }) {
 }
 function SubmitButton({ busy, label, busyLabel }: { busy: boolean; label: string; busyLabel: string }) {
   return <button className="button button-primary" disabled={busy} aria-busy={busy}>
-    {busy ? <><LoaderCircle size={ICON} className="spin" />{busyLabel}</> : <>{label}<ArrowRight size={ICON} /></>}
+    {busy ? <><LoaderCircle size={ICON} className="spin" />{busyLabel}</> : <>{label}</>}
   </button>;
 }
 
@@ -152,7 +152,7 @@ function Footer() {
       <div><h4>Get involved</h4><Link to="/donate">Donate</Link><Link to="/volunteer">Volunteer</Link><Link to="/gallery">Gallery</Link>{socials.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div>
       <div><h4>Contact</h4><p><MapPin size={ICON} />{general.address}</p>{general.phone && <a href={`tel:${general.phone}`} className="tabular"><Phone size={ICON} />{general.phone}</a>}{general.email && <a href={`mailto:${general.email}`}><Mail size={ICON} />{general.email}</a>}<Link to="/contact">Send us a message</Link></div>
     </div>
-    <div className="container footer-bottom"><span>{general.copyright}</span><span>Made in Nepal</span></div>
+    <div className="container footer-bottom"><span>{general.copyright}</span><span className="credit">Developed by<a href="https://www.instagram.com/kicktech_/" target="_blank" rel="noreferrer" aria-label="KickTech on Instagram" className="credit-icon"><Instagram size={ICON} /></a><a href="https://kicksparktech.vercel.app/" target="_blank" rel="noreferrer">KickTech</a></span></div>
   </footer>;
 }
 
@@ -163,7 +163,7 @@ function PageIntro({ eyebrow, title, lead }: { eyebrow: string; title: string; l
 }
 
 function SectionHeading({ eyebrow, title, lead, link, linkText }: { eyebrow: string; title: string; lead?: string; link?: string; linkText?: string }) {
-  return <div className="section-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{lead && <p>{lead}</p>}</div>{link && <Link to={link} className="text-link">{linkText || 'See all'} <ArrowRight size={ICON} /></Link>}</div>;
+  return <div className="section-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{lead && <p>{lead}</p>}</div>{link && <Link to={link} className="text-link">{linkText || 'See all'}</Link>}</div>;
 }
 
 const defaultPrograms: Entry[] = [
@@ -185,7 +185,7 @@ function EntryCard({ item, type = 'program', featured = false }: { item: Entry; 
       <h3>{item.title}</h3><p>{item.summary || item.description}</p>
       {item.location && <small className="location-line"><MapPin size={ICON} />{item.location}</small>}
     </div>
-    {item.slug && <Link className="card-cover" to={`/${type === 'event' ? 'events' : 'programs'}/${item.slug}`} aria-label={`Read about ${item.title}`}><span className="card-arrow"><ArrowRight size={ICON_TILE} /></span></Link>}
+    {item.slug && <Link className="card-cover" to={`/${type === 'event' ? 'events' : 'programs'}/${item.slug}`} aria-label={`Read about ${item.title}`}></Link>}
   </article>;
 }
 
@@ -212,14 +212,14 @@ function Home() {
         <h1>{home.title}</h1>
         <p>{home.lead}</p>
         <div className="hero-actions">
-          <Link to="/donate" className="button button-primary">{home.primaryCta} <ArrowRight size={ICON} /></Link>
-          <Link to="/programs" className="text-link">{home.secondaryCta} <ArrowRight size={ICON} /></Link>
+          <Link to="/donate" className="button button-primary">{home.primaryCta}</Link>
+          <Link to="/programs" className="text-link">{home.secondaryCta}</Link>
         </div>
       </div>
       <div className="hero-visual">
         <ImageFrame src={images.hero} alt="Children with new school bags outside Shree Balkalyan Basic School" className="hero-photo" />
         {spotlight?.slug && <Link to={`/programs/${spotlight.slug}`} className="hero-feature">
-          <span><small>Current project</small><b>{spotlight.title}</b></span><ArrowRight size={ICON_TILE} />
+          <span><small>Current project</small><b>{spotlight.title}</b></span>
         </Link>}
       </div>
     </div></section>
@@ -232,11 +232,11 @@ function Home() {
 
     <section className="section section-soft"><div className="container"><SectionHeading eyebrow="Programmes" title={home.missionTitle} lead={home.missionText} link="/programs" linkText="All programmes"/><div className="cards-grid">{programs.slice(0, 3).map((item, i) => <EntryCard key={item._id || item.slug || i} item={item} featured={i === 0} />)}</div></div></section>
 
-    <section className="section"><div className="container two-col"><ImageFrame src={images.about} alt="A child from one of the communities we work with" className="about-photo"/><div className="about-copy"><span className="eyebrow">Who we are</span><h2>{home.aboutTitle}</h2><p>{home.aboutText}</p><Link to="/about" className="text-link">Read our story <ArrowRight size={ICON} /></Link></div></div></section>
+    <section className="section"><div className="container two-col"><ImageFrame src={images.about} alt="A child from one of the communities we work with" className="about-photo"/><div className="about-copy"><span className="eyebrow">Who we are</span><h2>{home.aboutTitle}</h2><p>{home.aboutText}</p><Link to="/about" className="text-link">Read our story</Link></div></div></section>
 
     {events.length > 0 && <section className="section section-soft"><div className="container"><SectionHeading eyebrow="Events" title="Upcoming and recent gatherings." link="/events" linkText="All events"/><div className="events-grid">{events.slice(0, 2).map((item, i) => <EntryCard key={item._id || item.slug || i} item={item} type="event" />)}</div></div></section>}
 
-    {impact.length > 0 && <section className="impact-strip on-dark"><div className="container impact-inner"><div><span className="eyebrow">Impact</span><h2>{home.impactTitle}</h2></div><div className="impact-list">{impact.slice(0, 2).map((item) => <div key={item._id || item.title}><b>{item.title}</b><p>{item.summary}</p></div>)}</div><Link to="/impact" className="text-link">All impact stories <ArrowRight size={ICON} /></Link></div></section>}
+    {impact.length > 0 && <section className="impact-strip on-dark"><div className="container impact-inner"><div><span className="eyebrow">Impact</span><h2>{home.impactTitle}</h2></div><div className="impact-list">{impact.slice(0, 2).map((item) => <div key={item._id || item.title}><b>{item.title}</b><p>{item.summary}</p></div>)}</div><Link to="/impact" className="text-link">All impact stories</Link></div></section>}
 
     <section className="section"><div className="container"><SectionHeading eyebrow="Gallery" title="Recent photos from the field." link="/gallery" linkText="Open the gallery"/><div className="gallery-grid">{galleryItems.slice(0, 3).map((item, i) => <ImageFrame key={(item as Entry)._id || i} src={item.image} alt={item.title} className="gallery-tile" />)}</div></div></section>
 
@@ -246,7 +246,7 @@ function Home() {
 
 function CallToAction() {
   const { home } = useSite();
-  return <section className="cta-section on-dark"><div className="container cta-content"><h2>{home.ctaTitle}</h2><p>{home.ctaText}</p><div className="hero-actions"><Link to="/donate" className="button button-primary">Pledge support <ArrowRight size={ICON} /></Link><Link to="/volunteer" className="text-link">Volunteer with us <ArrowRight size={ICON} /></Link></div></div></section>;
+  return <section className="cta-section on-dark"><div className="container cta-content"><h2>{home.ctaTitle}</h2><p>{home.ctaText}</p><div className="hero-actions"><Link to="/donate" className="button button-primary">Pledge support</Link><Link to="/volunteer" className="text-link">Volunteer with us</Link></div></div></section>;
 }
 
 function About() {
@@ -280,7 +280,7 @@ function EntryDetail({ kind }: { kind: 'programs' | 'events' }) {
   const { items: entries, loading } = useEntryList(kind, defaults);
   const item = entries.find((entry) => entry.slug === slug);
   const label = kind === 'events' ? 'events' : 'programmes';
-  const backLink = <Link className="text-link back-link" to={`/${kind}`}><ArrowLeft size={ICON} /> All {label}</Link>;
+  const backLink = <Link className="text-link back-link" to={`/${kind}`}>All {label}</Link>;
   if (!item && loading) return <><section className="page-intro" aria-busy="true"><div className="container"><div className="skeleton skeleton-line" /><div className="skeleton skeleton-title" /><span className="sr-only" role="status">Loading…</span></div></section><section className="section"><div className="container detail-layout"><div className="skeleton skeleton-card" /><div><div className="skeleton skeleton-line" /><div className="skeleton skeleton-line" /><div className="skeleton skeleton-line short" /></div></div></section></>;
   if (!item) return <><PageIntro eyebrow={kind === 'events' ? 'Events' : 'Programmes'} title="We couldn’t find that page." lead="This item may have been updated or is no longer published." /><section className="section"><div className="container">{backLink}</div></section></>;
   return <><PageIntro eyebrow={item.category || (kind === 'events' ? 'Community event' : 'Our work')} title={item.title} lead={item.summary || ''} /><section className="section"><div className="container detail-layout"><ImageFrame src={item.image} alt={item.title} className="detail-image" /><div className="detail-copy">{kind === 'events' && (item.date || item.location) && <p className="entry-meta tabular">{[item.date, item.location].filter(Boolean).join(' · ')}</p>}{item.description && <p className="body-large">{item.description}</p>}{backLink}</div></div></section><CallToAction /></>;
