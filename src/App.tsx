@@ -138,8 +138,14 @@ function Header() {
   </header>;
 }
 
+type LegalLink = { slug: string; title: string };
+
 function Footer() {
   const { general, navigation: nav } = useSite();
+  const [legalLinks, setLegalLinks] = useState<LegalLink[]>([]);
+  useEffect(() => {
+    apiGet<LegalLink[]>('/api/legal-pages').then((list) => { if (Array.isArray(list)) setLegalLinks(list); }).catch(() => undefined);
+  }, []);
   const socials = [
     ['Facebook', general.facebookUrl], ['Instagram', general.instagramUrl],
     ['TikTok', general.tiktokUrl], ['LinkedIn', general.linkedinUrl],
@@ -151,14 +157,14 @@ function Footer() {
       <div><h4>{general.footerInvolvedTitle}</h4><Link to="/donate">{nav.donate}</Link><Link to="/volunteer">{nav.volunteer}</Link><Link to="/gallery">{nav.gallery}</Link>{socials.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div>
       <div><h4>{general.footerContactTitle}</h4>{general.address && <p><MapPin size={ICON} />{general.address}</p>}{general.phone && <a href={`tel:${general.phone}`} className="tabular"><Phone size={ICON} />{general.phone}</a>}{general.email && <a href={`mailto:${general.email}`}><Mail size={ICON} />{general.email}</a>}<Link to="/contact">{general.footerContactLinkText}</Link></div>
     </div>
-    <div className="container footer-bottom"><span>{general.copyright}</span><span className="credit">Developed by<a href="https://www.instagram.com/kicktech_/" target="_blank" rel="noreferrer" aria-label="KickTech on Instagram" className="credit-icon"><Instagram size={ICON} /></a><a href="https://kicksparktech.vercel.app/" target="_blank" rel="noreferrer">KickTech</a></span></div>
+    <div className="container footer-bottom"><span>{general.copyright}</span>{legalLinks.length > 0 && <nav className="legal-links" aria-label="Legal">{legalLinks.map((page) => <Link key={page.slug} to={`/${page.slug}`}>{page.title}</Link>)}</nav>}<span className="credit">Developed by<a href="https://www.instagram.com/kicktech_/" target="_blank" rel="noreferrer" aria-label="KickTech on Instagram" className="credit-icon"><Instagram size={ICON} /></a><a href="https://kicksparktech.vercel.app/" target="_blank" rel="noreferrer">KickTech</a></span></div>
   </footer>;
 }
 
 function PageIntro({ eyebrow, title, lead }: { eyebrow: string; title: string; lead: string }) {
   const { general } = useSite();
   useEffect(() => { document.title = `${title.replace(/\n/g, ' ')} · ${general.brandName}`; }, [title, general.brandName]);
-  return <section className="page-intro"><div className="container"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{lead && <p>{lead}</p>}</div></section>;
+  return <section className="page-intro"><div className="container">{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h1>{title}</h1>{lead && <p>{lead}</p>}</div></section>;
 }
 
 function SectionHeading({ eyebrow, title, lead, link, linkText }: { eyebrow: string; title: string; lead?: string; link?: string; linkText?: string }) {
@@ -278,6 +284,33 @@ function EntryDetail({ kind }: { kind: 'programs' | 'events' }) {
   return <><PageIntro eyebrow={item.category || (kind === 'events' ? 'Community event' : 'Our work')} title={item.title} lead={item.summary || ''} /><section className="section"><div className="container detail-layout"><ImageFrame src={item.image} alt={item.title} className="detail-image" /><div className="detail-copy">{kind === 'events' && (item.date || item.location) && <p className="entry-meta tabular">{[item.date, item.location].filter(Boolean).join(' · ')}</p>}{item.description && <p className="body-large">{item.description}</p>}{backLink}</div></div></section><CallToAction /></>;
 }
 
+type LegalDocument = { slug: string; title: string; content: string; updatedAt?: string };
+
+/** /privacy, /terms … — written in Admin → Website → Legal pages. */
+function LegalPage() {
+  const { slug = '' } = useParams();
+  const { navigation: nav } = useSite();
+  const [page, setPage] = useState<LegalDocument | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
+
+  useEffect(() => {
+    let active = true;
+    setState('loading');
+    apiGet<LegalDocument>(`/api/legal-pages/${encodeURIComponent(slug)}`)
+      .then((result) => { if (active) { setPage(result); setState('ready'); } })
+      .catch(() => { if (active) setState('missing'); });
+    return () => { active = false; };
+  }, [slug]);
+
+  if (state === 'loading') return <section className="page-intro" aria-busy="true"><div className="container"><div className="skeleton skeleton-line" /><div className="skeleton skeleton-title" /><span className="sr-only" role="status">Loading…</span></div></section>;
+  if (state === 'missing' || !page) return <><PageIntro eyebrow="404" title="We couldn’t find that page." lead="It may have moved or is no longer published." /><section className="section"><div className="container"><Link className="text-link back-link" to="/">{nav.home}</Link></div></section></>;
+
+  const updated = page.updatedAt ? new Date(page.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const paragraphs = page.content.split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean);
+  return <><PageIntro eyebrow={updated ? `Last updated ${updated}` : ''} title={page.title} lead="" />
+    <section className="section"><div className="container"><div className="legal-copy">{paragraphs.map((text, i) => <p key={i}>{text}</p>)}</div></div></section></>;
+}
+
 function EmptyState({ text }: { text: string }) { return <div className="empty-state"><Sparkles size={ICON_TILE} /><p>{text}</p></div>; }
 
 function InfoRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
@@ -387,6 +420,7 @@ export default function App() {
     <Route path="/donate" element={<Donate />} />
     <Route path="/volunteer" element={<Volunteer />} />
     <Route path="/contact" element={<Contact />} />
+    <Route path="/:slug" element={<LegalPage />} />
     <Route path="*" element={<Home />} />
   </Routes></AppShell></SiteProvider></BrowserRouter>;
 }

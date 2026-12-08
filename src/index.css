@@ -359,7 +359,14 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .site-footer .footer-top > div > a, .site-footer .footer-top > div > p { font-size: 15px; color: var(--on-dark-2); margin: 0; display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) 0; transition: color .2s; line-height: 1.5; }
 .site-footer .footer-top > div > a:hover { color: var(--on-dark); }
 .site-footer .footer-top svg { color: var(--accent); flex: none; }
-.footer-bottom { border-top: 1px solid var(--on-dark-line); min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); color: var(--on-dark-2); font-size: var(--fs-sm); }
+.footer-bottom { border-top: 1px solid var(--on-dark-line); min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); color: var(--on-dark-2); font-size: var(--fs-sm); flex-wrap: wrap; }
+.legal-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+.legal-links a { color: var(--on-dark-2); transition: color .2s; }
+.legal-links a:hover { color: var(--on-dark); }
+
+/* Legal pages (/privacy …): one readable column of plain paragraphs. */
+.legal-copy { max-width: 72ch; }
+.legal-copy p { font-size: 17px; line-height: 1.8; color: var(--muted); margin: 0 0 var(--s-5); white-space: pre-line; }
 
 /* ---------- Motion: feedback only ---------- */
 .spin { animation: spin .8s linear infinite; }
